@@ -1,0 +1,15 @@
+{
+  "name": "@shopg41/playground",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@preact/signals": "^2.0.4",
+    "@shopg41/ui": "file:../../../packages/ui",
+    "preact": "^10.29.4"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0"
+  }
+}
