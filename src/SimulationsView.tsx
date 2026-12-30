@@ -1,5 +1,6 @@
 import { useSignal, useSignalEffect } from "@preact/signals"
 import { useRef } from "preact/hooks"
+import { serviceFetch } from "./pyApi"
 import type { BoidsSnapshot } from "./simulations/boids"
 import type { CyclicMode, CyclicSnapshot } from "./simulations/cyclic"
 import type { FlappySnapshot } from "./simulations/flappy"
@@ -124,7 +125,7 @@ const POLICY_CONTRACTS: Record<PolicyKind, string> = {
 }
 
 function api<T>(url: string, init?: RequestInit): Promise<T> {
-  return fetch(url, { headers: { "content-type": "application/json" }, ...init }).then(async (response) => {
+  return serviceFetch(url, { headers: { "content-type": "application/json" }, ...init }).then(async (response) => {
     const body = (await response.json().catch(() => ({}))) as T & { error?: string }
     if (!response.ok) throw new Error(body.error ?? `Request failed (${response.status})`)
     return body

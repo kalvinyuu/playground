@@ -1,6 +1,7 @@
 import { useComputed, useSignal, useSignalEffect, type Signal } from "@preact/signals"
 import { useQuery } from "@shopg41/ui"
 import { useRef } from "preact/hooks"
+import { serviceFetch } from "./pyApi"
 import { ChamberView } from "./ChamberView"
 import { PromotionsView } from "./PromotionsView"
 
@@ -470,7 +471,7 @@ function PromoteDialog({
     let cancelled = false
     void Promise.resolve().then(async () => {
       try {
-        const response = await fetch(`/api/playground/candidates/${candidateId}/diff`)
+        const response = await serviceFetch(`/api/playground/candidates/${candidateId}/diff`)
         const body = (await response.json()) as CandidateDiff & { error?: string }
         if (!response.ok) throw new Error(body.error ?? `diff failed (${response.status})`)
         if (!cancelled) diff.value = body
@@ -487,7 +488,7 @@ function PromoteDialog({
     busy.value = true
     error.value = null
     try {
-      const response = await fetch(`/api/playground/candidates/${candidateId}/promote`, {
+      const response = await serviceFetch(`/api/playground/candidates/${candidateId}/promote`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ confirm: true }),
@@ -590,7 +591,7 @@ function PolicyEditor({ item, data }: { item: PlaygroundPolicy; data: Playground
     let cancelled = false
     void Promise.resolve().then(async () => {
       try {
-        const response = await fetch(`/api/playground/candidates?branch=${encodeURIComponent(item.branch)}`)
+        const response = await serviceFetch(`/api/playground/candidates?branch=${encodeURIComponent(item.branch)}`)
         if (!response.ok) return
         const list = (await response.json()) as CandidateMeta[]
         if (!cancelled && Array.isArray(list)) candidates.value = list
@@ -608,7 +609,7 @@ function PolicyEditor({ item, data }: { item: PlaygroundPolicy; data: Playground
     candidateError.value = null
     evalLog.value = null
     try {
-      const response = await fetch("/api/playground/candidates", {
+      const response = await serviceFetch("/api/playground/candidates", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
@@ -621,7 +622,7 @@ function PolicyEditor({ item, data }: { item: PlaygroundPolicy; data: Playground
       if (!response.ok) throw new Error(body.error ?? `save failed (${response.status})`)
       let meta = body
       if (runEval) {
-        const evalResponse = await fetch(`/api/playground/candidates/${meta.id}/eval`, {
+        const evalResponse = await serviceFetch(`/api/playground/candidates/${meta.id}/eval`, {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({}),
@@ -647,7 +648,7 @@ function PolicyEditor({ item, data }: { item: PlaygroundPolicy; data: Playground
   const loadCandidate = async (id: string) => {
     candidateError.value = null
     try {
-      const response = await fetch(`/api/playground/candidates/${id}`)
+      const response = await serviceFetch(`/api/playground/candidates/${id}`)
       const body = (await response.json()) as CandidateMeta & { policy?: PolicyJson; error?: string }
       if (!response.ok || !body.policy) throw new Error(body.error ?? "could not load candidate")
       candidate.value = clonePolicy(body.policy)
@@ -661,7 +662,7 @@ function PolicyEditor({ item, data }: { item: PlaygroundPolicy; data: Playground
 
   const deleteCandidate = async (id: string) => {
     try {
-      const response = await fetch(`/api/playground/candidates/${id}`, { method: "DELETE" })
+      const response = await serviceFetch(`/api/playground/candidates/${id}`, { method: "DELETE" })
       if (!response.ok) return
       candidates.value = candidates.value.filter((entry) => entry.id !== id)
     } catch {
@@ -673,7 +674,7 @@ function PolicyEditor({ item, data }: { item: PlaygroundPolicy; data: Playground
     saving.value = "eval"
     candidateError.value = null
     try {
-      const response = await fetch(`/api/playground/candidates/${id}/eval`, {
+      const response = await serviceFetch(`/api/playground/candidates/${id}/eval`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({}),
@@ -1284,7 +1285,7 @@ function MappoEditor({ item, data }: { item: MappoPolicyItem; data: PlaygroundDa
     let cancelled = false
     void Promise.resolve().then(async () => {
       try {
-        const response = await fetch(
+        const response = await serviceFetch(
           `/api/playground/candidates?kind=mappo&branch=${encodeURIComponent(item.env)}`,
         )
         if (!response.ok) return
@@ -1304,7 +1305,7 @@ function MappoEditor({ item, data }: { item: MappoPolicyItem; data: PlaygroundDa
     candidateError.value = null
     evalLog.value = null
     try {
-      const response = await fetch("/api/playground/candidates", {
+      const response = await serviceFetch("/api/playground/candidates", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
@@ -1318,7 +1319,7 @@ function MappoEditor({ item, data }: { item: MappoPolicyItem; data: PlaygroundDa
       if (!response.ok) throw new Error(body.error ?? `save failed (${response.status})`)
       let meta = body
       if (runEval) {
-        const evalResponse = await fetch(`/api/playground/candidates/${meta.id}/eval`, {
+        const evalResponse = await serviceFetch(`/api/playground/candidates/${meta.id}/eval`, {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({}),
@@ -1344,7 +1345,7 @@ function MappoEditor({ item, data }: { item: MappoPolicyItem; data: PlaygroundDa
   const loadCandidate = async (id: string) => {
     candidateError.value = null
     try {
-      const response = await fetch(`/api/playground/candidates/${id}`)
+      const response = await serviceFetch(`/api/playground/candidates/${id}`)
       const body = (await response.json()) as CandidateMeta & { actor?: ActorJson; error?: string }
       if (!response.ok || !body.actor) throw new Error(body.error ?? "could not load candidate")
       candidate.value = JSON.parse(JSON.stringify(body.actor)) as ActorJson
@@ -1360,7 +1361,7 @@ function MappoEditor({ item, data }: { item: MappoPolicyItem; data: PlaygroundDa
     saving.value = "eval"
     candidateError.value = null
     try {
-      const response = await fetch(`/api/playground/candidates/${id}/eval`, {
+      const response = await serviceFetch(`/api/playground/candidates/${id}/eval`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({}),
@@ -1380,7 +1381,7 @@ function MappoEditor({ item, data }: { item: MappoPolicyItem; data: PlaygroundDa
 
   const deleteCandidate = async (id: string) => {
     try {
-      const response = await fetch(`/api/playground/candidates/${id}`, { method: "DELETE" })
+      const response = await serviceFetch(`/api/playground/candidates/${id}`, { method: "DELETE" })
       if (response.ok) candidates.value = candidates.value.filter((entry) => entry.id !== id)
     } catch {
       // ignore
@@ -2258,7 +2259,7 @@ function HybridTracePanel() {
   const query = useQuery<HybridTraceResponse>(() => ({
     queryKey: ["hybrid-trace"],
     queryFn: async () => {
-      const response = await fetch("/api/playground/hybrid-trace")
+      const response = await serviceFetch("/api/playground/hybrid-trace")
       if (!response.ok) throw new Error(`Failed to load hybrid trace (${response.status})`)
       return (await response.json()) as HybridTraceResponse
     },

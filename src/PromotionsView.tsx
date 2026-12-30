@@ -1,5 +1,6 @@
 import { useSignal } from "@preact/signals"
 import { queryClient, useQuery } from "@shopg41/ui"
+import { serviceFetch } from "./pyApi"
 
 interface PromotionRow {
   id: string
@@ -52,7 +53,7 @@ export function PromotionsView() {
   const query = useQuery<PromotionRow[]>(() => ({
     queryKey: ["playground-promotions"],
     queryFn: async () => {
-      const response = await fetch("/api/playground/promotions")
+      const response = await serviceFetch("/api/playground/promotions")
       if (!response.ok) throw new Error(`Failed to load promotions (${response.status})`)
       return (await response.json()) as PromotionRow[]
     },
@@ -60,7 +61,7 @@ export function PromotionsView() {
   const candidatesQuery = useQuery<ReviewCandidate[]>(() => ({
     queryKey: ["playground-review-queue"],
     queryFn: async () => {
-      const response = await fetch("/api/playground/candidates")
+      const response = await serviceFetch("/api/playground/candidates")
       if (!response.ok) throw new Error(`Failed to load candidates (${response.status})`)
       return (await response.json()) as ReviewCandidate[]
     },
@@ -77,7 +78,7 @@ export function PromotionsView() {
     reviewBusy.value = id
     error.value = null
     try {
-      const response = await fetch(`/api/playground/candidates/${id}/review`, {
+      const response = await serviceFetch(`/api/playground/candidates/${id}/review`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ decision, note: notes.value[id] ?? "" }),
@@ -96,7 +97,7 @@ export function PromotionsView() {
     busy.value = true
     error.value = null
     try {
-      const response = await fetch(`/api/playground/promotions/${id}/rollback`, {
+      const response = await serviceFetch(`/api/playground/promotions/${id}/rollback`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ confirm: true }),

@@ -1,5 +1,6 @@
 import { useComputed, useSignal, useSignalEffect } from "@preact/signals"
 import { useRef } from "preact/hooks"
+import { serviceFetch } from "./pyApi"
 import { ArtCard, playMusic, speakArt, stopMusic, type ArtEntry } from "./ChamberArt"
 
 interface AgentView {
@@ -184,7 +185,7 @@ type LlmRow = {
 }
 
 async function api<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
+  const response = await serviceFetch(url, {
     headers: { "content-type": "application/json" },
     ...init,
   })
